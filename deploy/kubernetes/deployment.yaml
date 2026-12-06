@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ba-main-m-jv04-r3
+  namespace: deployflow-test
+  labels: &id001
+    app.kubernetes.io/name: ba-main-m-jv04-r3
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: e188a228-1b71-42e2-98b4-02e3e84172cc
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+      annotations:
+        deployflow.io/config-sha256: af5ddf65587ffc3272da04fd155aaeb6dab1e929dcc5def84a023d283176d1e6
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+        fsGroup: 10001
+      containers:
+      - name: ba-main-m-jv04-r3
+        image: ghcr.io/damibegud/m-jv04-equipment-checkout:523f0bf89d7933a81b220adddd801a261505cbe0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8304
+          name: http
+        envFrom:
+        - configMapRef:
+            name: ba-main-m-jv04-r3-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: ba-main-m-jv04-r3-pg
+              key: DATABASE_URL
+        - name: API_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ba-main-m-jv04-r3-pg
+              key: API_TOKEN
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+            - ALL
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: http
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: http
+        startupProbe:
+          httpGet:
+            path: /health/live
+            port: http
+          failureThreshold: 15
+          periodSeconds: 5
+        volumeMounts:
+        - name: runtime-tmp
+          mountPath: /tmp
+      volumes:
+      - name: runtime-tmp
+        emptyDir:
+          sizeLimit: 64Mi

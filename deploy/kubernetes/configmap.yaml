@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ba-main-m-jv04-r3-config
+  namespace: deployflow-test
+  labels:
+    app.kubernetes.io/name: ba-main-m-jv04-r3
+    app.kubernetes.io/managed-by: deployflow
+    app.kubernetes.io/instance: e188a228-1b71-42e2-98b4-02e3e84172cc
+data:
+  PORT: '8304'
+  HOST: 0.0.0.0
+  SERVER_PORT: '8304'
